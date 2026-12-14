@@ -5,7 +5,7 @@
 
 SaturationModel::SaturationModel() : SaturationModel(Parameters{}) {}
 
-SaturationModel::SaturationModel(Parameters p) : p_(p) {
+SaturationModel::SaturationModel(const Parameters& p) : p_(p) {
     if (!std::isfinite(p.a) || !std::isfinite(p.b) ||
         !std::isfinite(p.uMin) || !std::isfinite(p.uMax) || p.uMin >= p.uMax)
         throw std::invalid_argument("Invalid saturation model parameters.");

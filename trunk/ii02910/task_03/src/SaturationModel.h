@@ -7,9 +7,14 @@
  */
 class SaturationModel final : public AbstractPlant {
 public:
-    struct Parameters { double a{0.9}, b{1.0}, uMin{-1.0}, uMax{1.0}; };
+    struct Parameters {
+        double a{0.9};
+        double b{1.0};
+        double uMin{-1.0};
+        double uMax{1.0};
+    };
     SaturationModel();
-    explicit SaturationModel(Parameters parameters);
+    explicit SaturationModel(const Parameters& parameters);
     double step(double control) override;
     void reset() override;
     double currentOutput() const noexcept override;

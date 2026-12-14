@@ -7,9 +7,14 @@
  */
 class CubicODE final : public AbstractPlant {
 public:
-    struct Parameters { double a{-1.0}, b{1.0}, dt{0.1}, initialValue{1.0}; };
+    struct Parameters {
+        double a{-1.0};
+        double b{1.0};
+        double dt{0.1};
+        double initialValue{1.0};
+    };
     CubicODE();
-    explicit CubicODE(Parameters parameters);
+    explicit CubicODE(const Parameters& parameters);
     double step(double control) override;
     void reset() override;
     double currentOutput() const noexcept override;

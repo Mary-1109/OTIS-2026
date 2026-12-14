@@ -4,7 +4,7 @@
 
 LinearARXModel::LinearARXModel() : LinearARXModel(Parameters{}) {}
 
-LinearARXModel::LinearARXModel(Parameters p) : p_(p) {
+LinearARXModel::LinearARXModel(const Parameters& p) : p_(p) {
     if (!std::isfinite(p.a1) || !std::isfinite(p.a2) ||
         !std::isfinite(p.b1) || !std::isfinite(p.b2))
         throw std::invalid_argument("ARX parameters must be finite.");
@@ -17,7 +17,11 @@ double LinearARXModel::step(double u) {
     uPrevious_ = u;
     return yCurrent_;
 }
-void LinearARXModel::reset() { yCurrent_ = yPrevious_ = uPrevious_ = 0.0; }
+void LinearARXModel::reset() {
+    yCurrent_ = 0.0;
+    yPrevious_ = 0.0;
+    uPrevious_ = 0.0;
+}
 double LinearARXModel::currentOutput() const noexcept { return yCurrent_; }
 std::string LinearARXModel::description() const {
     return "Model 1.8 - Generalized Autoregressive Linear Model";

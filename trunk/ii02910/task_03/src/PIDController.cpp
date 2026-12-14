@@ -5,7 +5,7 @@
 
 PIDController::PIDController() : PIDController(Parameters{}) {}
 
-PIDController::PIDController(Parameters p) : p_(p) {
+PIDController::PIDController(const Parameters& p) : p_(p) {
     if (!std::isfinite(p.kp) || !std::isfinite(p.ki) ||
         !std::isfinite(p.kd) || !std::isfinite(p.dt) || p.dt <= 0.0 ||
         !std::isfinite(p.outputMin) || !std::isfinite(p.outputMax) ||
@@ -32,7 +32,9 @@ double PIDController::update(double setpoint, double measured) {
     return output_;
 }
 void PIDController::reset() {
-    previousError_ = secondPreviousError_ = output_ = 0.0;
+    previousError_ = 0.0;
+    secondPreviousError_ = 0.0;
+    output_ = 0.0;
 }
 double PIDController::output() const noexcept { return output_; }
 const PIDController::Parameters& PIDController::parameters() const noexcept { return p_; }

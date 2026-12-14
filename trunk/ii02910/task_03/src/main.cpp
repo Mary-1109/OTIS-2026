@@ -11,41 +11,60 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 namespace {
 double readDouble(const std::string& label, double def) {
     for (;;) {
         std::cout << label << " [" << def << "]: ";
-        std::string line; std::getline(std::cin, line);
+        std::string line;
+        std::getline(std::cin, line);
         if (line.empty()) return def;
         try {
-            std::size_t used = 0; double v = std::stod(line, &used);
+            std::size_t used = 0;
+            double v = std::stod(line, &used);
             if (used == line.size() && std::isfinite(v)) return v;
-        } catch (...) {}
+        } catch (const std::invalid_argument&) {
+            // Invalid input is reported below, then the prompt is repeated.
+        } catch (const std::out_of_range&) {
+            // Values outside the supported range are reported below.
+        }
         std::cout << "Введите конечное число.\n";
     }
 }
 std::size_t readSize(const std::string& label, std::size_t def) {
     for (;;) {
         std::cout << label << " [" << def << "]: ";
-        std::string line; std::getline(std::cin, line);
+        std::string line;
+        std::getline(std::cin, line);
         if (line.empty()) return def;
         try {
-            std::size_t used = 0; auto v = std::stoull(line, &used);
+            std::size_t used = 0;
+            auto v = std::stoull(line, &used);
             if (used == line.size() && v > 0) return static_cast<std::size_t>(v);
-        } catch (...) {}
+        } catch (const std::invalid_argument&) {
+            // Invalid input is reported below, then the prompt is repeated.
+        } catch (const std::out_of_range&) {
+            // Values outside the supported range are reported below.
+        }
         std::cout << "Введите положительное целое число.\n";
     }
 }
 int readChoice(const std::string& prompt, int lo, int hi) {
     for (;;) {
         std::cout << prompt;
-        std::string line; std::getline(std::cin, line);
+        std::string line;
+        std::getline(std::cin, line);
         try {
-            std::size_t used = 0; int v = std::stoi(line, &used);
+            std::size_t used = 0;
+            int v = std::stoi(line, &used);
             if (used == line.size() && v >= lo && v <= hi) return v;
-        } catch (...) {}
+        } catch (const std::invalid_argument&) {
+            // Invalid input is reported below, then the prompt is repeated.
+        } catch (const std::out_of_range&) {
+            // Values outside the supported range are reported below.
+        }
         std::cout << "Введите число от " << lo << " до " << hi << ".\n";
     }
 }
@@ -74,7 +93,9 @@ int main() {
         const int choice = readChoice("Ваш выбор: ", 1, 3);
 
         std::unique_ptr<AbstractPlant> plant;
-        double defaultSetpoint = 5.0, uMin = -10.0, uMax = 10.0;
+        double defaultSetpoint = 5.0;
+        double uMin = -10.0;
+        double uMax = 10.0;
         if (choice == 1) {
             LinearARXModel::Parameters p;
             std::cout << "\nПараметры Model 1.8 (по умолчанию из отчёта ЛР №1):\n";

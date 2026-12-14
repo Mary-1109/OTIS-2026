@@ -4,7 +4,7 @@
 
 CubicODE::CubicODE() : CubicODE(Parameters{}) {}
 
-CubicODE::CubicODE(Parameters p) : p_(p), yCurrent_(p.initialValue) {
+CubicODE::CubicODE(const Parameters& p) : p_(p), yCurrent_(p.initialValue) {
     if (!std::isfinite(p.a) || !std::isfinite(p.b) ||
         !std::isfinite(p.dt) || p.dt <= 0.0 ||
         !std::isfinite(p.initialValue))

@@ -7,14 +7,21 @@
  */
 class LinearARXModel final : public AbstractPlant {
 public:
-    struct Parameters { double a1{0.5}, a2{0.3}, b1{1.0}, b2{0.5}; };
+    struct Parameters {
+        double a1{0.5};
+        double a2{0.3};
+        double b1{1.0};
+        double b2{0.5};
+    };
     LinearARXModel();
-    explicit LinearARXModel(Parameters parameters);
+    explicit LinearARXModel(const Parameters& parameters);
     double step(double control) override;
     void reset() override;
     double currentOutput() const noexcept override;
     std::string description() const override;
 private:
     Parameters p_;
-    double yCurrent_{0.0}, yPrevious_{0.0}, uPrevious_{0.0};
+    double yCurrent_{0.0};
+    double yPrevious_{0.0};
+    double uPrevious_{0.0};
 };

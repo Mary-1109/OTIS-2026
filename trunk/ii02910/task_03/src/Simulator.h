@@ -7,7 +7,10 @@
 /// One sampled row of closed-loop simulation.
 struct SimulationRow {
     std::size_t step{};
-    double setpoint{}, control{}, output{}, error{};
+    double setpoint{};
+    double control{};
+    double output{};
+    double error{};
 };
 enum class SimulationMode { FixedSteps, UntilTolerance };
 struct SimulationConfig {
