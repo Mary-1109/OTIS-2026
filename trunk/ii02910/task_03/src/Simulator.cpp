@@ -2,6 +2,20 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace {
+bool updateToleranceCount(double error, double tolerance,
+                          std::size_t consecutiveSteps,
+                          std::size_t& inTolerance) {
+    if (std::abs(error) > tolerance) {
+        inTolerance = 0;
+        return false;
+    }
+
+    ++inTolerance;
+    return inTolerance >= consecutiveSteps;
+}
+} // namespace
+
 SimulationResult Simulator::run(AbstractPlant& plant, PIDController& pid,
                                 double setpoint, const SimulationConfig& cfg) {
     if (!std::isfinite(setpoint)) throw std::invalid_argument("Setpoint must be finite.");
@@ -26,16 +40,11 @@ SimulationResult Simulator::run(AbstractPlant& plant, PIDController& pid,
         const double error = setpoint - y;
         result.rows.push_back({k, setpoint, control, y, error});
 
-        if (cfg.mode == SimulationMode::UntilTolerance) {
-            if (std::abs(error) <= cfg.tolerance) {
-                ++inTolerance;
-                if (inTolerance >= cfg.consecutiveSteps) {
-                    result.reachedTolerance = true;
-                    break;
-                }
-            } else {
-                inTolerance = 0;
-            }
+        if (cfg.mode == SimulationMode::UntilTolerance &&
+            updateToleranceCount(error, cfg.tolerance,
+                                 cfg.consecutiveSteps, inTolerance)) {
+            result.reachedTolerance = true;
+            break;
         }
     }
     return result;
