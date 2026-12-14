@@ -5,13 +5,13 @@
 #include "SaturationModel.h"
 #include "Simulator.h"
 
+#include <charconv>
 #include <cmath>
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
-#include <stdexcept>
 #include <string>
 
 namespace {
@@ -21,15 +21,10 @@ double readDouble(const std::string& label, double def) {
         std::string line;
         std::getline(std::cin, line);
         if (line.empty()) return def;
-        try {
-            std::size_t used = 0;
-            double v = std::stod(line, &used);
-            if (used == line.size() && std::isfinite(v)) return v;
-        } catch (const std::invalid_argument&) {
-            // Invalid input is reported below, then the prompt is repeated.
-        } catch (const std::out_of_range&) {
-            // Values outside the supported range are reported below.
-        }
+        double value = 0.0;
+        const auto result = std::from_chars(line.data(), line.data() + line.size(), value);
+        if (result.ec == std::errc{} && result.ptr == line.data() + line.size() && std::isfinite(value))
+            return value;
         std::cout << "Введите конечное число.\n";
     }
 }
@@ -39,15 +34,11 @@ std::size_t readSize(const std::string& label, std::size_t def) {
         std::string line;
         std::getline(std::cin, line);
         if (line.empty()) return def;
-        try {
-            std::size_t used = 0;
-            auto v = std::stoull(line, &used);
-            if (used == line.size() && v > 0) return static_cast<std::size_t>(v);
-        } catch (const std::invalid_argument&) {
-            // Invalid input is reported below, then the prompt is repeated.
-        } catch (const std::out_of_range&) {
-            // Values outside the supported range are reported below.
-        }
+        unsigned long long value = 0;
+        const auto result = std::from_chars(line.data(), line.data() + line.size(), value);
+        if (result.ec == std::errc{} && result.ptr == line.data() + line.size() && value > 0 &&
+            value <= std::numeric_limits<std::size_t>::max())
+            return static_cast<std::size_t>(value);
         std::cout << "Введите положительное целое число.\n";
     }
 }
@@ -56,15 +47,10 @@ int readChoice(const std::string& prompt, int lo, int hi) {
         std::cout << prompt;
         std::string line;
         std::getline(std::cin, line);
-        try {
-            std::size_t used = 0;
-            int v = std::stoi(line, &used);
-            if (used == line.size() && v >= lo && v <= hi) return v;
-        } catch (const std::invalid_argument&) {
-            // Invalid input is reported below, then the prompt is repeated.
-        } catch (const std::out_of_range&) {
-            // Values outside the supported range are reported below.
-        }
+        int value = 0;
+        const auto result = std::from_chars(line.data(), line.data() + line.size(), value);
+        if (result.ec == std::errc{} && result.ptr == line.data() + line.size() && value >= lo && value <= hi)
+            return value;
         std::cout << "Введите число от " << lo << " до " << hi << ".\n";
     }
 }
